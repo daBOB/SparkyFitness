@@ -65,6 +65,17 @@ describe('InviteByEmail', () => {
     ).toBeInTheDocument();
   });
 
+  it('drops the link when another address is typed', async () => {
+    invite();
+    await screen.findByDisplayValue(LINK);
+    fireEvent.change(screen.getByLabelText('Invite someone by email'), {
+      target: { value: 'other@example.test' },
+    });
+    await waitFor(() =>
+      expect(screen.queryByDisplayValue(LINK)).not.toBeInTheDocument()
+    );
+  });
+
   it('keeps the link selectable when the clipboard is unavailable', async () => {
     setClipboard(undefined);
     invite();

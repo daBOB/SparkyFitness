@@ -33,7 +33,7 @@ function open(hash: string, auth: Record<string, unknown> = {}) {
     signIn,
     ...auth,
   } as unknown as ReturnType<typeof useAuth>);
-  render(
+  return render(
     <QueryClientProvider client={new QueryClient()}>
       <AcceptInvite />
     </QueryClientProvider>
@@ -86,6 +86,42 @@ describe('AcceptInvite', () => {
     open(`#${TOKEN}`);
     expect(window.location.hash).toBe('');
     expect(window.location.pathname).toBe('/invite');
+  });
+
+  it('never tells someone who just registered to sign out', async () => {
+    jest.mocked(registerUser).mockResolvedValue({
+      message: '',
+      userId: 'user-2',
+      role: 'user',
+      fullName: 'New Person',
+    });
+    open(`#${TOKEN}`);
+    // The next page loads lazily, so this one stays up after signing in.
+    signIn.mockImplementationOnce(() =>
+      jest.mocked(useAuth).mockReturnValue({
+        user: { id: 'user-2' },
+        loading: false,
+        signIn,
+      } as unknown as ReturnType<typeof useAuth>)
+    );
+    submit();
+    await waitFor(() => expect(signIn).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    );
+    expect(
+      screen.queryByText(/You are already signed in/)
+    ).not.toBeInTheDocument();
+  });
+
+  it('still knows the invite after a reload', () => {
+    open(`#${TOKEN}`).unmount();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AcceptInvite />
+      </QueryClientProvider>
+    );
+    expect(screen.getByLabelText('Email')).toHaveValue(EMAIL);
   });
 
   it.each(['', '#abc', `#${TOKEN.slice(0, -5)}`, `#!!!.${'s'.repeat(43)}`])(

@@ -35,29 +35,32 @@ function invitedEmail(token: string): string | null {
   }
 }
 
-const tokenInAddressBar = () => window.location.hash.slice(1);
+// The history entry keeps the token, so a reload still knows the invite.
+const currentToken = (): string =>
+  window.location.hash.slice(1) || window.history.state?.invite || '';
 
 const AcceptInvite = () => {
   const { t } = useTranslation();
   const { user, loading, signIn } = useAuth();
-  const [token, setToken] = useState(tokenInAddressBar);
+  const [token, setToken] = useState(currentToken);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
+  const [signedUp, setSignedUp] = useState(false);
   const { isToggled: showPassword, toggleHandler } = useToggle();
   const { mutateAsync: acceptInvite, isPending } = useAcceptInviteMutation();
 
   useEffect(() => {
     const hideToken = () =>
       window.history.replaceState(
-        window.history.state,
+        { ...window.history.state, invite: currentToken() },
         '',
         window.location.pathname
       );
     // Opening another invite link in this tab changes only the part after '#'.
     const takeToken = () => {
-      setToken(tokenInAddressBar());
+      setToken(currentToken());
       setProblem(null);
       hideToken();
     };
@@ -114,6 +117,7 @@ const AcceptInvite = () => {
       if (account.emailVerificationRequired) {
         setConfirmEmail(true);
       } else {
+        setSignedUp(true);
         signIn(
           account.userId,
           account.userId,
@@ -128,7 +132,8 @@ const AcceptInvite = () => {
     }
   };
 
-  if (loading) return null;
+  // After signing up, this page stays until the next one has loaded.
+  if (loading || signedUp) return null;
 
   let notice: string | null = null;
   if (confirmEmail) {
@@ -206,7 +211,10 @@ const AcceptInvite = () => {
                 />
               </div>
               {problem && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="text-sm text-red-600 dark:text-red-400"
+                >
                   {problem}
                 </p>
               )}

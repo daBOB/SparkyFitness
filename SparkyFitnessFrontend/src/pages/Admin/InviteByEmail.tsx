@@ -9,7 +9,7 @@ import { useCreateInvite } from '@/hooks/Admin/useUsers';
 export const InviteByEmail = () => {
   const { t } = useTranslation();
   const { formatDate } = usePreferences();
-  const { mutate, data, error, isPending } = useCreateInvite();
+  const { mutate, reset, data, error, isPending } = useCreateInvite();
   const [email, setEmail] = useState('');
   const [copied, setCopied] = useState(false);
   const linkRef = useRef<HTMLInputElement>(null);
@@ -65,7 +65,12 @@ export const InviteByEmail = () => {
           required
           autoComplete="off"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            // A link left on screen could be sent to the wrong person.
+            reset();
+            setCopied(false);
+          }}
         />
         <Button type="submit" disabled={isPending}>
           {t('accountInvite.invite', 'Invite')}
@@ -78,7 +83,7 @@ export const InviteByEmail = () => {
         )}
       </p>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {explain((error as { status?: number }).status)}
         </p>
       )}

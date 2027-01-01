@@ -466,6 +466,11 @@ const router = createBrowserRouter([
         children: [
           { index: true, Component: Diary, ErrorBoundary: RouteErrorBoundary },
           {
+            // The apple theme shows its own page here; other themes have none.
+            path: 'more',
+            element: <Navigate to="/" replace />,
+          },
+          {
             path: 'journal',
             element: <Journal />,
             ErrorBoundary: RouteErrorBoundary,

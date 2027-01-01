@@ -8154,6 +8154,18 @@
     "signIn": "Anmelden"
   },
   "appleLook": {
+    "more": {
+      "about": "Über",
+      "appearance": "Aussehen"
+    },
+    "nav": {
+      "checkin": "Schlaf & Stimmung",
+      "food": "Essen",
+      "main": "Hauptmenü",
+      "medication": "Medikamente",
+      "more": "Mehr",
+      "reports": "Berichte"
+    },
     "theme": {
       "apple": "Apple-Look",
       "dark": "Dunkel",

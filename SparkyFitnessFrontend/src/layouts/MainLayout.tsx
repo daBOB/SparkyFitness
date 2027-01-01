@@ -27,6 +27,8 @@ import { toast } from '@/hooks/use-toast';
 
 import SparkyChat from '../pages/Chat/SparkyChat';
 import AddComp from '@/layouts/AddComp';
+import { AppleShell } from '@/apple/AppleShell';
+import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import ThemeToggle from '@/components/ThemeToggle';
 import GlobalSyncButton from '@/components/GlobalSyncButton';
 import ProfileSwitcher from '@/components/ProfileSwitcher';
@@ -77,6 +79,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const isApple = useIsAppleTheme();
   const {
     isActingOnBehalf,
     hasPermission,
@@ -415,6 +418,10 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     if (currentPath === '/journal' || currentPath.startsWith('/journal/')) {
       return true;
     }
+    // Lists only the pages this profile may open.
+    if (currentPath === '/more') {
+      return true;
+    }
     // Match exactly or as prefix (e.g. /medications/log should match /medications)
     return availableTabs.some((tab) => {
       if (tab.value === '/') {
@@ -453,6 +460,24 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const selectedDateRelation = selectedDate
     ? getDateRelationToToday(selectedDate)
     : 'today';
+
+  if (isApple) {
+    return (
+      <>
+        <AppleShell
+          tabs={availableTabs}
+          version={appVersion?.version ?? ''}
+          onSignOut={handleSignOut}
+          onShowAboutDialog={onShowAboutDialog}
+          onShowNewReleaseDialog={onShowNewReleaseDialog}
+          onStartOnboarding={onStartOnboarding}
+        >
+          {isCurrentPathAllowed ? <Outlet /> : null}
+        </AppleShell>
+        <SparkyChat />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

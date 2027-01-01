@@ -3,7 +3,7 @@ import { info } from '@/utils/logging';
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system' | 'apple';
+export type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system' | 'apple';
 type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {

@@ -28,6 +28,10 @@ import {
   requiresUserSuppliedAiUrl,
 } from '../utils/outboundUrlPolicy.js';
 import { auth } from '../auth.js';
+import { z } from 'zod';
+import globalSettingsRepository from '../models/globalSettingsRepository.js';
+import { createInviteToken } from '../utils/accountInvite.js';
+import { isEmailLoginDisabled } from '../utils/emailLogin.js';
 import { invalidateOpenFoodFactsSession } from '../integrations/openfoodfacts/openFoodFactsAuth.js';
 import { evaluateOpenFoodFactsProviderCredentials } from '../services/openFoodFactsProviderCredentials.js';
 import externalProviderService from '../services/externalProviderService.js';
@@ -543,6 +547,66 @@ router.post('/users/:userId/reset-password', async (req, res, next) => {
       `Error initiating password reset for user ${req.params.userId} in adminRoutes:`,
       error
     );
+    next(error);
+  }
+});
+/**
+ * @swagger
+ * /admin/invites:
+ *   post:
+ *     summary: Create a link that lets one address register while signup is closed
+ *     tags: [System & Admin]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *     responses:
+ *       201:
+ *         description: The invite link and when it expires.
+ *       400:
+ *         description: Invalid email address.
+ *       403:
+ *         description: Forbidden, or password sign-in is turned off.
+ *       409:
+ *         description: The address already has an account.
+ */
+const inviteBodySchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+});
+router.post('/invites', async (req, res, next) => {
+  try {
+    const body = inviteBodySchema.safeParse(req.body);
+    if (!body.success) {
+      return res.status(400).json({ error: 'Invalid email address.' });
+    }
+    const settings = await globalSettingsRepository.getGlobalSettings();
+    if (isEmailLoginDisabled() || !settings.enable_email_password_login) {
+      return res.status(403).json({ error: 'Password sign-in is turned off.' });
+    }
+    const { email } = body.data;
+    if (await userRepository.findUserByEmail(email)) {
+      return res
+        .status(409)
+        .json({ error: 'This address already has an account.' });
+    }
+    const { token, expiresAt } = createInviteToken(email);
+    const site =
+      process.env.SPARKY_FITNESS_FRONTEND_URL || 'http://localhost:8080';
+    await logAdminAction(req.authenticatedUserId, null, 'USER_INVITE_CREATED', {
+      email,
+    });
+    // After '#' the token stays in the browser, out of every access log.
+    res.status(201).json({ link: `${site}/invite#${token}`, expiresAt });
+  } catch (error) {
     next(error);
   }
 });

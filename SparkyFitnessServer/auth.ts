@@ -33,6 +33,7 @@ import { expoSsoCookieRelay } from './utils/expoSsoCookieRelay.js';
 import { passkey } from '@better-auth/passkey';
 import { isDemoMode } from './middleware/demoGuardMiddleware.js';
 import { isEmailLoginDisabled } from './utils/emailLogin.js';
+import { readInviteToken } from './utils/accountInvite.js';
 import { mcp } from '@better-auth/mcp';
 import {
   createMcpOAuthAuthorizationRedirectValidator,
@@ -737,8 +738,16 @@ const auth = betterAuth({
             // @ts-expect-error
             `[AUTH] user.create.before hook triggered. Path: ${ctx.path}`
           );
+          // An invite opens password signup only, and only for its own address.
+          const invited =
+            ctx?.path === '/sign-up/email' &&
+            readInviteToken(ctx.headers?.get('x-account-invite'))?.email ===
+              user.email.toLowerCase();
           // 1. MASTER TOGGLE: Global signup blockade
-          if (process.env.SPARKY_FITNESS_DISABLE_SIGNUP === 'true') {
+          if (
+            process.env.SPARKY_FITNESS_DISABLE_SIGNUP === 'true' &&
+            !invited
+          ) {
             log(
               'info',
               '[AUTH] Blocking signup: SPARKY_FITNESS_DISABLE_SIGNUP is true'

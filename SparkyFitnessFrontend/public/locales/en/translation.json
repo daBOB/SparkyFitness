@@ -8695,6 +8695,29 @@
     "signIn": "Sign in"
   },
   "appleLook": {
+    "checkin": {
+      "add": "Add",
+      "addNote": "Add a note or tags",
+      "addSleep": "Add sleep",
+      "allMeasurements": "All measurements",
+      "alsoHere": "Also here",
+      "awake": "Awake",
+      "awful": "Awful",
+      "body": "Body",
+      "bodyFat": "Body fat",
+      "deep": "Deep",
+      "duration": "{{hours}} h {{minutes}} min",
+      "edit": "Edit",
+      "entries": "{{number}} entries",
+      "fromTo": "{{from}} to {{to}}",
+      "good": "Good",
+      "great": "Great",
+      "howAreYou": "How do you feel?",
+      "light": "Light",
+      "low": "Low",
+      "okay": "Okay",
+      "rem": "REM"
+    },
     "food": {
       "addFood": "Add food",
       "addWater": "Add {{amount}} of water",

@@ -8154,6 +8154,29 @@
     "signIn": "Anmelden"
   },
   "appleLook": {
+    "checkin": {
+      "add": "Eintragen",
+      "addNote": "Notiz oder Tags hinzufügen",
+      "addSleep": "Schlaf eintragen",
+      "allMeasurements": "Alle Messwerte",
+      "alsoHere": "Außerdem hier",
+      "awake": "Wach",
+      "awful": "Mies",
+      "body": "Körper",
+      "bodyFat": "Körperfett",
+      "deep": "Tief",
+      "duration": "{{hours}} Std. {{minutes}} Min.",
+      "edit": "Bearbeiten",
+      "entries": "{{number}} Einträge",
+      "fromTo": "{{from}} bis {{to}}",
+      "good": "Gut",
+      "great": "Super",
+      "howAreYou": "Wie fühlst du dich?",
+      "light": "Leicht",
+      "low": "Schlecht",
+      "okay": "Okay",
+      "rem": "REM"
+    },
     "food": {
       "addFood": "Hinzufügen",
       "addWater": "{{amount}} Wasser hinzufügen",

@@ -1,3 +1,5 @@
+import { AppleCheckIn } from '@/apple/checkin/AppleCheckIn';
+import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -22,6 +24,7 @@ import { FastingLog } from '@/types/fasting';
 import { CombinedMeasurement } from '@/types/checkin';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
+  ChevronLeft,
   Timer,
   Activity,
   Moon,
@@ -115,7 +118,10 @@ const CheckIn = () => {
     }
   };
 
-  const activeTab = searchParams.get('tab') || 'measurements';
+  const isApple = useIsAppleTheme();
+  // The apple look opens on an overview; the sections are behind it.
+  const activeTab =
+    searchParams.get('tab') || (isApple ? 'overview' : 'measurements');
   const { isShown } = useWebFeatures();
   // Mood shares the fasting tab, so the tab stays while fasting is off
   // (Settings > Features): it is then named Mood and holds only the check-ins.
@@ -185,6 +191,8 @@ const CheckIn = () => {
     });
   };
 
+  const shownTabs = filterByFeature(checkInTabs, isShown);
+
   return (
     <div className="space-y-6">
       <Tabs
@@ -195,7 +203,22 @@ const CheckIn = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-2 border-b">
           {/* Tab Selector on the Left */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1">
-            {filterByFeature(checkInTabs, isShown).map((tab) => {
+            {isApple && activeTab !== 'overview' && (
+              <Button
+                variant="ghost"
+                className="h-11 px-2 text-primary"
+                onClick={() =>
+                  setSearchParams((prev) => {
+                    prev.delete('tab');
+                    return prev;
+                  })
+                }
+              >
+                <ChevronLeft aria-hidden="true" />
+                {t('appleLook.nav.checkin', 'Sleep & mood')}
+              </Button>
+            )}
+            {(isApple ? [] : shownTabs).map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -237,6 +260,22 @@ const CheckIn = () => {
             />
           </div>
         </div>
+
+        {isApple && (
+          <TabsContent value="overview" className="focus-visible:outline-none">
+            <AppleCheckIn
+              selectedDate={selectedDate}
+              tabs={shownTabs}
+              weight={weight}
+              bodyFat={bodyFatPercentage}
+              steps={steps}
+              moodCheckins={moodCheckins}
+              onCreateCheckin={handleCreateMoodCheckin}
+              onUpdateCheckin={handleUpdateMoodCheckin}
+              onOpen={handleTabChange}
+            />
+          </TabsContent>
+        )}
 
         <TabsContent
           value="fasting"

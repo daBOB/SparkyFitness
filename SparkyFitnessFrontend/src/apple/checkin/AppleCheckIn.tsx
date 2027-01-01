@@ -17,12 +17,12 @@ interface AppleCheckInProps {
     label: string;
     icon: ComponentType<{ className?: string }>;
   }[];
-  /** As the check-in form holds them: metric, empty when not recorded. */
+  /** As recorded: metric, empty when not recorded. */
   weight: string;
   bodyFat: string;
   steps: string;
   moodCheckins: MoodEntry[];
-  onCreateCheckin: (draft: CheckinDraft) => Promise<boolean>;
+  onCreateCheckin: (draft: CheckinDraft) => Promise<MoodEntry | null>;
   onUpdateCheckin: (entry: MoodEntry, draft: CheckinDraft) => Promise<boolean>;
   onOpen: (tab: string) => void;
 }

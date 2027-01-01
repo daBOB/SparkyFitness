@@ -26,7 +26,7 @@ const amountIn = (ml: number, unit: WaterUnit) =>
 const hasOwnVolume = (container: WaterContainer) =>
   !container.linked_food_id || container.volume > 0;
 
-/** What one press logs: a container can hold several servings. */
+/** What one press adds: part of a container, and only what counts as water. */
 const pressLabel = (
   container: WaterContainer | null | undefined,
   unit: WaterUnit
@@ -34,7 +34,9 @@ const pressLabel = (
   if (!container) return `${amountIn(250, unit)} ${unit}`;
   if (!hasOwnVolume(container)) return describeContainerPress(container);
   const servings = Math.max(1, container.servings_per_container || 1);
-  return `${amountIn(container.volume / servings, unit)} ${unit}`;
+  const credited =
+    (container.volume / servings) * Number(container.hydration_factor ?? 1);
+  return `${amountIn(credited, unit)} ${unit}`;
 };
 
 interface WaterRowProps {

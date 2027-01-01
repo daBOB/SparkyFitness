@@ -120,9 +120,8 @@ export default function Medications() {
   );
 
   // Queries
-  const { data: meds = [], isLoading: loadingMeds } = useMedications({
-    activeOnly: false,
-  });
+  const medsQuery = useMedications({ activeOnly: false });
+  const { data: meds = [], isLoading: loadingMeds } = medsQuery;
 
   // Also check if any symptom entries exist — either meds or symptoms means
   // the user has already accepted the disclaimer. This counts them whatever
@@ -131,11 +130,15 @@ export default function Medications() {
   const { data: anySymptoms = [], isLoading: loadingSymptoms } =
     useSymptomEntries();
 
-  const { data: entries = [], isLoading: loadingEntries } =
-    useMedicationEntries({
-      fromDate: selectedDate,
-      toDate: selectedDate,
-    });
+  const entriesQuery = useMedicationEntries({
+    fromDate: selectedDate,
+    toDate: selectedDate,
+  });
+  const { data: entries = [], isLoading: loadingEntries } = entriesQuery;
+  // Failed or offline without data: a taken dose would look open.
+  const dosesUnknown = [medsQuery, entriesQuery].some(
+    (query) => !query.data && (query.isError || query.isPaused)
+  );
 
   const { data: recentEntries = [] } = useMedicationEntries({
     fromDate: thirtyDaysAgo,
@@ -207,13 +210,20 @@ export default function Medications() {
   const hasExistingData = meds.length > 0 || anySymptoms.length > 0;
   const stillLoading = loadingMeds || loadingSymptoms;
 
-  if (!stillLoading && !hasExistingData && !disclaimerAccepted) {
+  const showDoses = isApple && activeTab === 'today';
+
+  if (
+    !stillLoading &&
+    !hasExistingData &&
+    !disclaimerAccepted &&
+    !(showDoses && dosesUnknown)
+  ) {
     return (
       <MedicationDisclaimer onAccept={() => setDisclaimerAccepted(true)} />
     );
   }
 
-  if (isApple && activeTab === 'today') {
+  if (showDoses) {
     return (
       <AppleMedications
         selectedDate={selectedDate}
@@ -221,18 +231,40 @@ export default function Medications() {
         showSymptoms={showSymptomsTab}
         onOpen={setActiveTab}
       >
-        {/* Unfiltered: a filter saved in another theme must not hide a dose. */}
-        <TodayMedications
-          compact
-          selectedDate={selectedDate}
-          today={today}
-          meds={meds as MedicationDetail[]}
-          entries={entries}
-          recentEntries={recentEntries}
-          loadingMeds={loadingMeds}
-          loadingEntries={loadingEntries}
-          onSelectDate={(d) => setSearchParams({ date: d })}
-        />
+        {dosesUnknown ? (
+          <div role="alert" className="rounded-2xl bg-card p-4">
+            <p>
+              {t(
+                'appleLook.medication.loadFailed',
+                'Could not load your doses.'
+              )}
+            </p>
+            <Button
+              variant="ghost"
+              className="h-11 px-0 text-primary"
+              onClick={() => {
+                void medsQuery.refetch();
+                void entriesQuery.refetch();
+              }}
+            >
+              {t('appleLook.medication.tryAgain', 'Try again')}
+            </Button>
+          </div>
+        ) : (
+          // Unfiltered: a filter saved in another theme must not hide a dose.
+          <TodayMedications
+            compact
+            selectedDate={selectedDate}
+            today={today}
+            meds={meds as MedicationDetail[]}
+            entries={entries}
+            recentEntries={recentEntries}
+            loadingMeds={loadingMeds}
+            loadingEntries={loadingEntries}
+            refreshing={entriesQuery.isFetching}
+            onSelectDate={(d) => setSearchParams({ date: d })}
+          />
+        )}
       </AppleMedications>
     );
   }

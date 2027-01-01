@@ -13,15 +13,18 @@ import { MOOD_VALUES, nearestMoodIndex } from './moodScale';
 interface MoodButtonsProps {
   selectedDate: string;
   checkins: MoodEntry[];
-  /** Both resolve to whether saving worked. */
-  onCreate: (draft: CheckinDraft) => Promise<boolean>;
+  /** Resolves to the saved check-in, or null when saving failed. */
+  onCreate: (draft: CheckinDraft) => Promise<MoodEntry | null>;
   onUpdate: (entry: MoodEntry, draft: CheckinDraft) => Promise<boolean>;
 }
 
+/** How long another press corrects the mood just added. */
+const CORRECTION_MS = 5 * 60_000;
+
 /**
- * One press saves a mood. The first press of a visit adds a check-in, so an
- * earlier mood of the day is kept; further presses correct the one just added.
- * Render with the day as `key`: a visit ends when the day changes.
+ * One press saves a mood. The first press adds a check-in, so an earlier mood
+ * of the day is kept; further presses soon after correct the one just added.
+ * Render with the person and day as `key`, so neither is mixed up.
  */
 export const MoodButtons = ({
   selectedDate,
@@ -31,13 +34,16 @@ export const MoodButtons = ({
 }: MoodButtonsProps) => {
   const { t } = useTranslation();
   const { timezone } = usePreferences();
-  /** The check-ins there were before this visit added one. */
-  const [idsBefore, setIdsBefore] = useState<string[] | null>(null);
+  const [created, setCreated] = useState<{
+    entry: MoodEntry;
+    at: number;
+  } | null>(null);
   const saving = useRef(false);
 
-  const added = idsBefore
-    ? checkins.find((c) => !idsBefore.includes(c.id))
-    : undefined;
+  // The list has later changes, such as a note; until it loads, the saved one.
+  const added =
+    created &&
+    (checkins.find((c) => c.id === created.entry.id) ?? created.entry);
   const latest = checkins
     .filter((c) => c.mood_value !== null)
     .reduce<MoodEntry | null>(
@@ -51,17 +57,14 @@ export const MoodButtons = ({
   const selected = nearestMoodIndex((added ?? latest)?.mood_value ?? null);
 
   const press = async (mood: number) => {
-    // Until the added check-in is in the list it cannot be corrected, and
-    // another press would add a second one.
-    if (saving.current || (idsBefore && !added)) return;
+    if (saving.current) return;
     saving.current = true;
     try {
-      if (added) {
+      if (added && Date.now() - created.at < CORRECTION_MS) {
         await onUpdate(added, { ...draftFromEntry(added, timezone), mood });
         return;
       }
-      const ids = checkins.map((c) => c.id);
-      const saved = await onCreate({
+      const entry = await onCreate({
         mood,
         energy: null,
         focus: null,
@@ -69,7 +72,7 @@ export const MoodButtons = ({
         tags: [],
         time: defaultCheckinTime(selectedDate, timezone),
       });
-      if (saved) setIdsBefore(ids);
+      if (entry) setCreated({ entry, at: Date.now() });
     } finally {
       saving.current = false;
     }

@@ -59,13 +59,26 @@ const med = (id: string, over = {}) => ({
 });
 let mockMeds: unknown[] = [];
 let mockEntries: unknown[] = [];
+let mockMedsQuery = {};
+let mockEntriesQuery = {};
+const mockRefetch = jest.fn();
 const mockCreate = jest.fn();
 const mockDelete = jest.fn();
 const mockInject = jest.fn();
 const mockMutation = (mutate: jest.Mock) => ({ mutate, isPending: false });
 jest.mock('@/hooks/useMedications', () => ({
-  useMedications: () => ({ data: mockMeds, isLoading: false }),
-  useMedicationEntries: () => ({ data: mockEntries, isLoading: false }),
+  useMedications: () => ({
+    data: mockMeds,
+    isLoading: false,
+    refetch: mockRefetch,
+    ...mockMedsQuery,
+  }),
+  useMedicationEntries: () => ({
+    data: mockEntries,
+    isLoading: false,
+    refetch: mockRefetch,
+    ...mockEntriesQuery,
+  }),
   useDeleteMedicationMutation: () => mockMutation(jest.fn()),
   useCreateMedicationEntryMutation: () => mockMutation(mockCreate),
   useUpdateMedicationEntryMutation: () => mockMutation(jest.fn()),
@@ -144,6 +157,8 @@ describe('Medications with the apple look', () => {
     setWebFeatureChoices({});
     mockMeds = [med('a'), med('b')];
     mockEntries = [];
+    mockMedsQuery = {};
+    mockEntriesQuery = {};
   });
 
   it('takes a dose through the original save', async () => {
@@ -157,6 +172,27 @@ describe('Medications with the apple look', () => {
       status: 'taken',
       entry_date: '2026-12-30',
     });
+  });
+
+  it.each([
+    ['the logged doses failed', {}, { data: undefined, isError: true }],
+    ['the medications failed', { data: undefined, isError: true }, {}],
+    ['there is no connection', {}, { data: undefined, isPaused: true }],
+  ])('shows no dose as open when %s', async (_name, medsQuery, entries) => {
+    mockMedsQuery = medsQuery;
+    mockEntriesQuery = entries;
+    show();
+    expect(screen.getByText('Could not load your doses.')).toBeInTheDocument();
+    expect(button(/Med a/)).toBeNull();
+    expect(screen.queryByText(/done|Nothing due|Disclaimer/)).toBeNull();
+    await press('Try again');
+    expect(mockRefetch).toHaveBeenCalled();
+  });
+
+  it('locks the doses until the saved one is in the list', () => {
+    mockEntriesQuery = { isFetching: true };
+    show();
+    expect(button(/Med a/)).toBeDisabled();
   });
 
   it('undoes a dose through the original delete', async () => {

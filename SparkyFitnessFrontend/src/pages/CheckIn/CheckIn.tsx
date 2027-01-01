@@ -95,6 +95,7 @@ const CheckIn = () => {
     weight,
     moodCheckins,
     isLoadingMoodCheckins,
+    existingCheckIn,
     isSavingMoodCheckin,
     handleCreateMoodCheckin,
     handleUpdateMoodCheckin,
@@ -264,11 +265,12 @@ const CheckIn = () => {
         {isApple && (
           <TabsContent value="overview" className="focus-visible:outline-none">
             <AppleCheckIn
+              key={currentUserId}
               selectedDate={selectedDate}
               tabs={shownTabs}
-              weight={weight}
-              bodyFat={bodyFatPercentage}
-              steps={steps}
+              weight={existingCheckIn?.weight?.toString() ?? ''}
+              bodyFat={existingCheckIn?.body_fat_percentage?.toString() ?? ''}
+              steps={existingCheckIn?.steps?.toString() ?? ''}
               moodCheckins={moodCheckins}
               onCreateCheckin={handleCreateMoodCheckin}
               onUpdateCheckin={handleUpdateMoodCheckin}
@@ -286,7 +288,9 @@ const CheckIn = () => {
             checkins={moodCheckins}
             isLoadingCheckins={isLoadingMoodCheckins}
             isSavingCheckin={isSavingMoodCheckin}
-            onCreateCheckin={handleCreateMoodCheckin}
+            onCreateCheckin={async (draft) =>
+              (await handleCreateMoodCheckin(draft)) !== null
+            }
             onUpdateCheckin={handleUpdateMoodCheckin}
             onDeleteCheckin={handleDeleteMoodCheckin}
             showFasting={showFasting}

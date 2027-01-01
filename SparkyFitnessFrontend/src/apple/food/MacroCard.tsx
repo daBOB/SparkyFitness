@@ -3,7 +3,7 @@ import { toDisplayCarbs } from '@workspace/shared';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useFoodLoggingPreferences } from '@/hooks/Settings/useFoodLoggingPreferences';
 import type { ExpandedGoals } from '@/types/goals';
-import { getNetCarbsValue } from '@/utils/nutrientUtils';
+import { formatNutrientValue, getNetCarbsValue } from '@/utils/nutrientUtils';
 
 export interface MacroTotals {
   protein: number;
@@ -25,12 +25,14 @@ export const MacroCard = ({ totals, goals }: MacroCardProps) => {
 
   const macros = [
     {
+      key: 'protein',
       label: t('nutrition.protein', 'Protein'),
       value: totals.protein,
       goal: goals.protein,
       color: 'bg-(--apple-orange)',
     },
     {
+      key: 'carbs',
       label: netCarbs
         ? t('nutrition.netCarbs', 'Net Carbs')
         : t('nutrition.carbs', 'Carbs'),
@@ -47,6 +49,7 @@ export const MacroCard = ({ totals, goals }: MacroCardProps) => {
       color: 'bg-primary',
     },
     {
+      key: 'fat',
       label: t('nutrition.fat', 'Fat'),
       value: totals.fat,
       goal: goals.fat,
@@ -56,11 +59,12 @@ export const MacroCard = ({ totals, goals }: MacroCardProps) => {
 
   return (
     <div className="flex flex-col justify-center gap-4 rounded-2xl bg-card p-4">
-      {macros.map(({ label, value, goal, color }) => {
-        const amount = Math.round(value);
-        const target = Math.round(goal);
+      {macros.map(({ key, label, value, goal, color }) => {
+        // As precise as the nutrition card, without trailing zeros.
+        const amount = Number(formatNutrientValue(key, value));
+        const target = Number(formatNutrientValue(key, goal));
         return (
-          <div key={label}>
+          <div key={key}>
             <p className="mb-1.5 flex justify-between gap-2 text-sm">
               <span className="font-semibold">{label}</span>
               <span className="text-muted-foreground">

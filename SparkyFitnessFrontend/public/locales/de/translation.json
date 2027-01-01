@@ -8158,11 +8158,13 @@
       "cabinet": "Medizinschrank",
       "history": "Verlauf",
       "historyDetail": "Auslassen, später erinnern, Notizen und Zeiten",
+      "loadFailed": "Deine Dosen konnten nicht geladen werden.",
       "log": "Eintragen",
       "nothingDue": "Nichts fällig",
       "progress": "{{completed}} von {{total}} erledigt",
       "skipped": "Ausgelassen",
       "timesTaken": "{{times}}× genommen",
+      "tryAgain": "Erneut versuchen",
       "undoInjection": "Die Injektion wird mit Stelle und Notiz entfernt.",
       "undoNote": "Die Notiz dazu wird auch gelöscht.",
       "undoTitle": "Diese Dosis rückgängig machen?"
@@ -8207,6 +8209,7 @@
       "appearance": "Aussehen"
     },
     "nav": {
+      "actingFor": "Du handelst für {{name}}",
       "checkin": "Schlaf & Stimmung",
       "food": "Essen",
       "main": "Hauptmenü",

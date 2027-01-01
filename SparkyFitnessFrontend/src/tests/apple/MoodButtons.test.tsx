@@ -24,7 +24,7 @@ const entry = (id: string, time: string, over: Partial<MoodEntry> = {}) =>
     ...over,
   }) as MoodEntry;
 
-const onCreate = jest.fn<Promise<boolean>, [CheckinDraft]>();
+const onCreate = jest.fn<Promise<MoodEntry | null>, [CheckinDraft]>();
 const onUpdate = jest.fn<Promise<boolean>, [MoodEntry, CheckinDraft]>();
 const view = (checkins: MoodEntry[], date = '2026-12-30') => (
   <MoodButtons
@@ -43,7 +43,9 @@ const press = (name: string) =>
 
 describe('MoodButtons', () => {
   beforeEach(() => {
-    onCreate.mockReset().mockResolvedValue(true);
+    onCreate
+      .mockReset()
+      .mockResolvedValue(entry('new', '12:00', { mood_value: 80 }));
     onUpdate.mockReset().mockResolvedValue(true);
   });
 
@@ -112,24 +114,49 @@ describe('MoodButtons', () => {
   });
 
   it('saves once for two fast presses', async () => {
-    let finish: (ok: boolean) => void = () => {};
+    let finish: (saved: MoodEntry | null) => void = () => {};
     onCreate.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     render(view([]));
     fireEvent.click(button('Good'));
     fireEvent.click(button('Good'));
     fireEvent.click(button('Great'));
     expect(onCreate).toHaveBeenCalledTimes(1);
-    await act(async () => finish(true));
+    await act(async () => finish(entry('new', '12:00')));
   });
 
-  it('waits for the saved check-in to arrive before it can be corrected', async () => {
-    const { rerender } = render(view([]));
+  it('corrects the saved check-in even before the list shows it', async () => {
+    render(view([]));
     await press('Good');
+    expect(button('Good')).toHaveAttribute('aria-pressed', 'true');
     await press('Low');
     expect(onCreate).toHaveBeenCalledTimes(1);
-    rerender(view([entry('new', '12:00', { mood_value: 80 })]));
+    expect(onUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'new' }),
+      expect.objectContaining({ mood: 40 })
+    );
+  });
+
+  it('never corrects an older mood that arrives after the press', async () => {
+    const { rerender } = render(view([])); // the day is still loading
+    await press('Good');
+    const added = entry('new', '12:00', { mood_value: 80 });
+    rerender(view([entry('morning', '08:00', { mood_value: 20 }), added]));
+    expect(button('Good')).toHaveAttribute('aria-pressed', 'true');
     await press('Low');
-    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith(added, expect.anything());
+  });
+
+  it('adds a new mood when the last press was a while ago', async () => {
+    const now = jest.spyOn(Date, 'now');
+    const start = Date.parse('2026-12-30T08:00:00.000Z');
+    now.mockReturnValue(start);
+    render(view([]));
+    await press('Good');
+    now.mockReturnValue(start + 6 * 60_000);
+    await press('Low');
+    now.mockRestore();
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(onCreate).toHaveBeenCalledTimes(2);
   });
 
   it('starts over on another day', async () => {
@@ -142,7 +169,7 @@ describe('MoodButtons', () => {
   });
 
   it('keeps the old highlight and allows another try when saving fails', async () => {
-    onCreate.mockResolvedValueOnce(false);
+    onCreate.mockResolvedValueOnce(null);
     render(view([entry('a', '08:00')]));
     await press('Great');
     expect(button('Okay')).toHaveAttribute('aria-pressed', 'true');

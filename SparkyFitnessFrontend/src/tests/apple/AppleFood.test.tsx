@@ -160,6 +160,27 @@ describe('AppleFood', () => {
     expect(screen.getByText('59.2 of 84.5 oz')).toBeInTheDocument();
   });
 
+  it('shows the decimals the nutrition card shows', () => {
+    const dayTotals = { ...props().dayTotals, protein: 98.44, fat: 39.96 };
+    render(<AppleFood {...props({ dayTotals })} />);
+    expect(screen.getByText('98.4 of 150 g')).toBeInTheDocument();
+    expect(screen.getByText('40 g')).toBeInTheDocument();
+  });
+
+  it('offers what a press adds for a drink that counts only in part', () => {
+    mockContainer = {
+      id: 1,
+      volume: 250,
+      unit: 'ml',
+      servings_per_container: 1,
+      hydration_factor: 0.8,
+    };
+    render(<AppleFood {...props()} />);
+    expect(
+      screen.getByRole('button', { name: 'Add 200 ml of water' })
+    ).toBeInTheDocument();
+  });
+
   it('shows the original energy card when the summary is missing', () => {
     render(<AppleFood {...props({ calorieBalance: undefined })} />);
     expect(screen.getByText('Original energy')).toBeInTheDocument();

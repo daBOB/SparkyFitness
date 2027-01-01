@@ -19,7 +19,7 @@ const handlers = {
   onUndo: jest.fn(),
   onLogAsNeeded: jest.fn(),
 };
-const show = (entries: Record<string, object> = {}, over = {}) => {
+const list = (entries: Record<string, object> = {}, over = {}) => {
   const props = {
     dues: [due('a'), due('b'), due('c')],
     entryFor: (d: { medication: { id: string } }) => entries[d.medication.id],
@@ -30,8 +30,9 @@ const show = (entries: Record<string, object> = {}, over = {}) => {
     ...handlers,
     ...over,
   } as unknown as ComponentProps<typeof DoseList>;
-  return render(<DoseList {...props} />);
+  return <DoseList {...props} />;
 };
+const show = (...args: Parameters<typeof list>) => render(list(...args));
 const dose = (id: string) =>
   screen.getByRole('button', { name: new RegExp(`Med ${id}`) });
 
@@ -97,6 +98,37 @@ describe('DoseList', () => {
     fireEvent.click(dose('p'));
     expect(handlers.onTake).not.toHaveBeenCalled();
     expect(handlers.onLogAsNeeded).not.toHaveBeenCalled();
+  });
+
+  it('does not undo or repeat a dose when the second tap comes late', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const asNeeded = [due('p').medication];
+    const { rerender } = show({}, { asNeeded });
+    const save = (entries: Record<string, object>) => {
+      rerender(list(entries, { asNeeded, busy: true }));
+      now.mockReturnValue(Date.now() + 3_000);
+      rerender(list(entries, { asNeeded }));
+      now.mockReturnValue(Date.now() + 300);
+    };
+    const taken = { a: { id: 'e', status: 'taken', notes: null } };
+
+    fireEvent.click(dose('a'));
+    save(taken);
+    fireEvent.click(dose('a'));
+    expect(handlers.onUndo).not.toHaveBeenCalled();
+    // Another medication is not held up.
+    fireEvent.click(dose('b'));
+    expect(handlers.onTake).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(dose('p'));
+    save(taken);
+    fireEvent.click(dose('p'));
+    expect(handlers.onLogAsNeeded).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(Date.now() + 2_000);
+    fireEvent.click(dose('a'));
+    expect(handlers.onUndo).toHaveBeenCalledTimes(1);
+    now.mockRestore();
   });
 
   it('shows the progress of the day', () => {

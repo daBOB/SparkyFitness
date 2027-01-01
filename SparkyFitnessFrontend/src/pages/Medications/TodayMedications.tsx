@@ -106,6 +106,8 @@ export interface TodayMedicationsProps {
   subtype?: MedSubtype;
   /** Only the day's doses as a plain list, for the apple look. */
   compact?: boolean;
+  /** The entries are being fetched again; the plain list waits for them. */
+  refreshing?: boolean;
 }
 
 export default function TodayMedications({
@@ -119,6 +121,7 @@ export default function TodayMedications({
   onSelectDate,
   subtype = 'all',
   compact = false,
+  refreshing = false,
 }: TodayMedicationsProps) {
   const { t } = useTranslation();
   const { timezone, formatTime, timeFormat } = usePreferences();
@@ -805,7 +808,7 @@ export default function TodayMedications({
             ).length
           }
           completed={completedDosesCount}
-          busy={isPending}
+          busy={isPending || refreshing}
           onTake={(due) => handleLogScheduled(due, 'taken')}
           onUndo={handleUndoEntry}
           onLogAsNeeded={handleLogPrn}

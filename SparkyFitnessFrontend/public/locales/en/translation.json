@@ -8699,11 +8699,13 @@
       "cabinet": "Medicine cabinet",
       "history": "History",
       "historyDetail": "Skip, snooze, notes and times",
+      "loadFailed": "Could not load your doses.",
       "log": "Log",
       "nothingDue": "Nothing due",
       "progress": "{{completed}} of {{total}} done",
       "skipped": "Skipped",
       "timesTaken": "Taken {{times}}×",
+      "tryAgain": "Try again",
       "undoInjection": "The injection is removed, with its site and any note.",
       "undoNote": "Its note is deleted too.",
       "undoTitle": "Undo this dose?"
@@ -8748,6 +8750,7 @@
       "appearance": "Appearance"
     },
     "nav": {
+      "actingFor": "Acting for {{name}}",
       "checkin": "Sleep & mood",
       "food": "Food",
       "main": "Main menu",

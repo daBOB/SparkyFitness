@@ -175,6 +175,15 @@ describe('apple navigation', () => {
     expect(screen.queryByRole('button', { name: 'nav.settings' })).toBeNull();
   });
 
+  it('says whose data a helper is changing', () => {
+    const { unmount } = renderAt('/');
+    expect(screen.queryByText('Acting for Alex')).toBeNull();
+    unmount();
+    mockActing = true;
+    renderAt('/more');
+    expect(screen.getByText('Acting for Alex')).toBeInTheDocument();
+  });
+
   it('leaves the original menu alone in other themes', () => {
     renderAt('/more', 'light');
     expect(screen.queryByText('Sleep & mood')).toBeNull();

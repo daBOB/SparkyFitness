@@ -6,6 +6,7 @@ import GlobalNotificationIcon from '@/components/GlobalNotificationIcon';
 import GlobalSyncButton from '@/components/GlobalSyncButton';
 import ProfileSwitcher from '@/components/ProfileSwitcher';
 import { Button } from '@/components/ui/button';
+import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { cn } from '@/lib/utils';
 import { MorePage } from './MorePage';
 import { activeTab, renameMainTab, splitTabs, type NavTab } from './navigation';
@@ -33,6 +34,7 @@ export const AppleShell = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { isActingOnBehalf, activeUserName } = useActiveUser();
 
   const { main, more } = splitTabs(tabs);
   const moreTab: NavTab = {
@@ -97,12 +99,20 @@ export const AppleShell = ({
             <GlobalSyncButton />
           </div>
         </div>
+        {isActingOnBehalf && (
+          <p className="mb-4 rounded-2xl bg-card px-4 py-3 font-semibold text-primary">
+            {t('appleLook.nav.actingFor', {
+              name: activeUserName,
+              defaultValue: 'Acting for {{name}}',
+            })}
+          </p>
+        )}
         {isMore ? <MorePage tabs={more} {...moreProps} /> : children}
       </main>
 
       <nav
         aria-label={t('appleLook.nav.main', 'Main menu')}
-        className="apple-safe-area fixed inset-x-0 bottom-0 z-50 border-t bg-card md:hidden"
+        className="apple-safe-area fixed inset-x-0 bottom-0 z-40 border-t bg-card md:hidden"
       >
         <div className="flex px-1">
           {entries.map((entry) => renderEntry(entry, false))}

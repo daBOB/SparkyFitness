@@ -729,10 +729,18 @@ export const useCheckInLogic = (currentUserId: string | undefined) => {
     }
   };
 
-  const handleCreateMoodCheckin = (draft: CheckinDraft) =>
-    runCheckinRequest(() =>
-      createMoodCheckin(buildCheckinCreateBody(draft, selectedDate, timezone))
-    );
+  /** Resolves to the saved check-in, or null when the request failed. */
+  const handleCreateMoodCheckin = async (
+    draft: CheckinDraft
+  ): Promise<MoodEntry | null> => {
+    let created: MoodEntry | null = null;
+    await runCheckinRequest(async () => {
+      created = await createMoodCheckin(
+        buildCheckinCreateBody(draft, selectedDate, timezone)
+      );
+    });
+    return created;
+  };
 
   const handleUpdateMoodCheckin = (entry: MoodEntry, draft: CheckinDraft) =>
     runCheckinRequest(() =>
@@ -911,6 +919,7 @@ export const useCheckInLogic = (currentUserId: string | undefined) => {
     customPlaceholders,
     customValues,
     derivedIndices,
+    existingCheckIn,
     hasRecordedBodyFat: Number(existingCheckIn?.body_fat_percentage) > 0,
     handleCalculateBodyFat,
     handleDeleteMeasurementClick,

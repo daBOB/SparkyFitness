@@ -13,6 +13,7 @@ import { translateMealRelation } from '@/pages/Medications/medicationUtils';
 import type { MedicationDetail, MedicationEntry } from '@/types/medications';
 import { formatTimeOfDayString } from '@/utils/timeFormatters';
 import { ListGroup, ListRow } from '../ListRow';
+import { useSecondTap } from './useSecondTap';
 
 interface Due {
   medication: MedicationDetail;
@@ -54,10 +55,20 @@ export const DoseList = ({
   const { timeFormat } = usePreferences();
   const [undoing, setUndoing] = useState<MedicationEntry | null>(null);
 
+  const isSecondTap = useSecondTap(busy);
+
   const press = (due: Due, entry: MedicationEntry | undefined) => {
-    if (!entry || entry.status === 'snoozed') onTake(due);
-    else if (losesDetails(entry)) setUndoing(entry);
+    const open = !entry || entry.status === 'snoozed';
+    if (!open && losesDetails(entry)) {
+      setUndoing(entry);
+      return;
+    }
+    if (isSecondTap(`${due.medication.id}-${due.schedule.id}`)) return;
+    if (open) onTake(due);
     else onUndo(entry);
+  };
+  const logAsNeeded = (med: MedicationDetail) => {
+    if (!isSecondTap(med.id)) onLogAsNeeded(med);
   };
 
   const detail = (due: Due, entry: MedicationEntry | undefined) => {
@@ -153,7 +164,7 @@ export const DoseList = ({
                   </span>
                 }
                 disabled={busy}
-                onClick={() => onLogAsNeeded(med)}
+                onClick={() => logAsNeeded(med)}
               />
             );
           })}

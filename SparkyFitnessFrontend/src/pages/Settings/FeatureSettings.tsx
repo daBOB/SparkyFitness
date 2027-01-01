@@ -349,7 +349,7 @@ function SeasonalFeatureRow() {
       label={choiceFeatureLabel(t, 'seasonal')}
       description={t(
         'settings.features.seasonal.description',
-        'Snow around Christmas, fireworks around New Year, and your Year in Review on the Diary around them.'
+        'Show your Year in Review on the Diary around New Year.'
       )}
     />
   );

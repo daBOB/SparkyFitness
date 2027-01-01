@@ -139,7 +139,7 @@ export function choiceFeatureLabel(
     case 'routines':
       return t('routines.title', 'Routines');
     case 'seasonal':
-      return t('settings.features.seasonal.title', 'Seasonal effects');
+      return t('settings.features.seasonal.title', 'Year in Review');
   }
 }
 

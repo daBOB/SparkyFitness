@@ -223,15 +223,17 @@ export const useCheckInLogic = (currentUserId: string | undefined) => {
   );
   // Form values come from what was actually recorded on the selected date;
   // the latest carried-forward values are only shown as input placeholders.
-  const { data: existingCheckIn } = useCheckInMeasurementsForDate(selectedDate);
+  const checkInQuery = useCheckInMeasurementsForDate(selectedDate);
+  const { data: existingCheckIn } = checkInQuery;
   const { data: latestCheckIn } = useLatestCheckInMeasurements(selectedDate);
   const { data: existingCustom } = useExistingCustomMeasurements(selectedDate);
   // Previous manual values per custom category, shown as placeholders so past
   // entries give context without being resubmitted.
   const { data: latestManualCustom = [] } =
     useLatestManualCustomEntriesOnOrBefore(selectedDate);
+  const moodQuery = useMoodCheckinsByDate(selectedDate);
   const { data: moodCheckins = [], isLoading: isLoadingMoodCheckins } =
-    useMoodCheckinsByDate(selectedDate);
+    moodQuery;
 
   const { data: recentCustom = [] } = useRecentCustomMeasurements();
   const endDate = todayInZone(timezone);
@@ -919,7 +921,7 @@ export const useCheckInLogic = (currentUserId: string | undefined) => {
     customPlaceholders,
     customValues,
     derivedIndices,
-    existingCheckIn,
+    checkInQuery,
     hasRecordedBodyFat: Number(existingCheckIn?.body_fat_percentage) > 0,
     handleCalculateBodyFat,
     handleDeleteMeasurementClick,
@@ -952,6 +954,7 @@ export const useCheckInLogic = (currentUserId: string | undefined) => {
     waist,
     weight,
     moodCheckins,
+    moodQuery,
     isLoadingMoodCheckins,
     isSavingMoodCheckin,
     handleCreateMoodCheckin,

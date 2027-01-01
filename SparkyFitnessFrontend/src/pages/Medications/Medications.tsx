@@ -47,6 +47,8 @@ import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import type { MedicationDetail } from '@/types/medications';
+import { LoadFailed } from '@/apple/LoadFailed';
+import { isUnknown } from '@/apple/loading';
 import { AppleMedications } from '@/apple/medication/AppleMedications';
 import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import Glp1Coach from './Glp1Coach';
@@ -136,9 +138,8 @@ export default function Medications() {
   });
   const { data: entries = [], isLoading: loadingEntries } = entriesQuery;
   // Failed or offline without data: a taken dose would look open.
-  const dosesUnknown = [medsQuery, entriesQuery].some(
-    (query) => !query.data && (query.isError || query.isPaused)
-  );
+  const doseQueries = [medsQuery, entriesQuery];
+  const dosesUnknown = doseQueries.some(isUnknown);
 
   const { data: recentEntries = [] } = useMedicationEntries({
     fromDate: thirtyDaysAgo,
@@ -232,24 +233,13 @@ export default function Medications() {
         onOpen={setActiveTab}
       >
         {dosesUnknown ? (
-          <div role="alert" className="rounded-2xl bg-card p-4">
-            <p>
-              {t(
-                'appleLook.medication.loadFailed',
-                'Could not load your doses.'
-              )}
-            </p>
-            <Button
-              variant="ghost"
-              className="h-11 px-0 text-primary"
-              onClick={() => {
-                void medsQuery.refetch();
-                void entriesQuery.refetch();
-              }}
-            >
-              {t('appleLook.medication.tryAgain', 'Try again')}
-            </Button>
-          </div>
+          <LoadFailed
+            message={t(
+              'appleLook.medication.loadFailed',
+              'Could not load your doses.'
+            )}
+            queries={doseQueries}
+          />
         ) : (
           // Unfiltered: a filter saved in another theme must not hide a dose.
           <TodayMedications

@@ -24,6 +24,8 @@ import ChallengeStandingsCard from './ChallengeStandingsCard';
 import MealCard from './MealCard';
 import ExerciseCard from './ExerciseCard';
 import { AppleFood } from '@/apple/food/AppleFood';
+import { LoadFailed } from '@/apple/LoadFailed';
+import { isUnknown } from '@/apple/loading';
 import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import DailyCompletenessBar from './DailyCompletenessBar';
 import DiaryWidgetGrid, { type DiaryWidget } from './DiaryWidgetGrid';
@@ -147,19 +149,31 @@ const Diary = () => {
   const dateCopyChoice = useCopyTime(activeUserId, 'date');
   const { data: customNutrients, isLoading: customNutrientsLoading } =
     useCustomNutrients();
+  const mealTypesQuery = useMealTypes();
   const { data: availableMealTypes, isLoading: mealTypesLoading } =
-    useMealTypes();
-  const { data: goals, isLoading: goalsLoading } = useDiaryGoals(selectedDate);
+    mealTypesQuery;
+  const goalsQuery = useDiaryGoals(selectedDate);
+  const { data: goals, isLoading: goalsLoading } = goalsQuery;
   const { data: healthMetricsData, isLoading: loadingHealthMetrics } =
     useDailyHealthMetrics(selectedDate);
   const { data: summaryData, isLoading: summaryLoading } =
     useDailySummary(selectedDate);
   const { data: goalTypePreferences } = useNutrientGoalPreferences();
   const calorieGoalPreference = goalTypePreferences?.['calories'];
+  const foodEntriesQuery = useFoodEntries(selectedDate);
   const { data: fetchedFoodEntries, isLoading: foodEntriesLoading } =
-    useFoodEntries(selectedDate);
+    foodEntriesQuery;
+  const foodEntryMealsQuery = useFoodEntryMeals(selectedDate);
   const { data: foodEntryMeals, isLoading: foodEntryMealsLoading } =
-    useFoodEntryMeals(selectedDate);
+    foodEntryMealsQuery;
+  // Without one of these the day would look empty, or its totals too low.
+  const dayQueries = [
+    foodEntriesQuery,
+    foodEntryMealsQuery,
+    goalsQuery,
+    mealTypesQuery,
+  ];
+  const dayUnknown = dayQueries.some(isUnknown);
 
   const effectiveGoals = goals
     ? summaryData?.adjustedGoals
@@ -708,7 +722,14 @@ const Diary = () => {
 
       <YearInReviewCard />
 
-      {isApple && effectiveGoals && (
+      {isApple && dayUnknown && (
+        <LoadFailed
+          message={t('appleLook.food.loadFailed', 'Could not load your food.')}
+          queries={dayQueries}
+        />
+      )}
+
+      {isApple && !dayUnknown && effectiveGoals && (
         <AppleFood
           key={selectedDate}
           widgets={widgets}

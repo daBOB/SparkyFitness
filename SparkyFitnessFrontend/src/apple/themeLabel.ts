@@ -12,6 +12,10 @@ export function themeLabel(t: TFunction, theme: ThemeSetting): string {
     case 'whoop':
       return t('appleLook.theme.whoop', 'WHOOP theme');
     case 'apple':
-      return t('appleLook.theme.apple', 'Apple look');
+      return t('appleLook.theme.apple', 'Apple (automatic)');
+    case 'apple-light':
+      return t('appleLook.theme.appleLight', 'Apple light');
+    case 'apple-dark':
+      return t('appleLook.theme.appleDark', 'Apple dark');
   }
 }

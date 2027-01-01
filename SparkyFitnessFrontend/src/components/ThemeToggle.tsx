@@ -19,6 +19,8 @@ const ThemeToggle = () => {
       case 'whoop':
         return <Activity className="h-4 w-4" />;
       case 'apple':
+      case 'apple-light':
+      case 'apple-dark':
         return <Palette className="h-4 w-4" />;
     }
   };

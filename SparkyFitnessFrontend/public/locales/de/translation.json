@@ -8154,6 +8154,7 @@
     "signIn": "Anmelden"
   },
   "appleLook": {
+    "tryAgain": "Erneut versuchen",
     "medication": {
       "cabinet": "Medizinschrank",
       "history": "Verlauf",
@@ -8164,7 +8165,6 @@
       "progress": "{{completed}} von {{total}} erledigt",
       "skipped": "Ausgelassen",
       "timesTaken": "{{times}}× genommen",
-      "tryAgain": "Erneut versuchen",
       "undoInjection": "Die Injektion wird mit Stelle und Notiz entfernt.",
       "undoNote": "Die Notiz dazu wird auch gelöscht.",
       "undoTitle": "Diese Dosis rückgängig machen?"
@@ -8178,6 +8178,7 @@
       "awake": "Wach",
       "awful": "Mies",
       "body": "Körper",
+      "bodyLoadFailed": "Deine Körperwerte konnten nicht geladen werden.",
       "bodyFat": "Körperfett",
       "deep": "Tief",
       "duration": "{{hours}} Std. {{minutes}} Min.",
@@ -8189,8 +8190,10 @@
       "howAreYou": "Wie fühlst du dich?",
       "light": "Leicht",
       "low": "Schlecht",
+      "moodLoadFailed": "Deine Stimmungen konnten nicht geladen werden.",
       "okay": "Okay",
-      "rem": "REM"
+      "rem": "REM",
+      "sleepLoadFailed": "Dein Schlaf konnte nicht geladen werden."
     },
     "food": {
       "addFood": "Hinzufügen",
@@ -8200,6 +8203,7 @@
       "details": "Details",
       "eaten": "Gegessen",
       "goal": "Ziel",
+      "loadFailed": "Dein Essen konnte nicht geladen werden.",
       "moreFor": "Mehr für {{meal}}",
       "nothingYet": "Noch nichts. Essen hinzufügen",
       "water": "Wasser"
@@ -8218,7 +8222,9 @@
       "reports": "Berichte"
     },
     "theme": {
-      "apple": "Apple-Look",
+      "apple": "Apple (automatisch)",
+      "appleDark": "Apple dunkel",
+      "appleLight": "Apple hell",
       "dark": "Dunkel",
       "light": "Hell",
       "system": "Wie das Gerät",

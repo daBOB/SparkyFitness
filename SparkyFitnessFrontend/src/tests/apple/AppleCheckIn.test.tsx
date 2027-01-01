@@ -17,8 +17,15 @@ jest.mock('@/contexts/PreferencesContext', () => ({
 }));
 let mockSleep: unknown[] = [];
 let mockLoading = false;
+let mockSleepState = {};
+const mockRefetch = jest.fn();
 jest.mock('@/hooks/CheckIn/useSleep', () => ({
-  useSleepEntriesQuery: () => ({ data: mockSleep, isLoading: mockLoading }),
+  useSleepEntriesQuery: () => ({
+    data: mockSleep,
+    isLoading: mockLoading,
+    refetch: mockRefetch,
+    ...mockSleepState,
+  }),
 }));
 jest.mock('@/apple/checkin/MoodButtons', () => ({
   MoodButtons: () => <p>Mood buttons</p>,
@@ -35,6 +42,12 @@ const night = {
   rem_sleep_seconds: 0,
   awake_sleep_seconds: 0,
 };
+const loaded = {
+  data: null,
+  isError: false,
+  isPaused: false,
+  refetch: mockRefetch,
+};
 const tab = (id: string) => ({ id, label: `Tab ${id}`, icon: Timer });
 const onOpen = jest.fn();
 
@@ -49,6 +62,8 @@ const show = (over: Partial<ComponentProps<typeof AppleCheckIn>> = {}) =>
       bodyFat=""
       steps=""
       moodCheckins={[]}
+      bodyQuery={loaded}
+      moodQuery={loaded}
       onCreateCheckin={jest.fn()}
       onUpdateCheckin={jest.fn()}
       onOpen={onOpen}
@@ -61,6 +76,8 @@ describe('AppleCheckIn', () => {
     onOpen.mockClear();
     mockSleep = [];
     mockLoading = false;
+    mockSleepState = {};
+    mockRefetch.mockClear();
     mockPreferences.weightUnit = 'kg';
   });
 
@@ -77,6 +94,50 @@ describe('AppleCheckIn', () => {
     mockLoading = true;
     show();
     expect(screen.queryByText('Add sleep')).toBeNull();
+  });
+
+  it.each([
+    ['failed', { data: undefined, isError: true }],
+    ['has no connection', { data: undefined, isPaused: true }],
+  ])('does not show an empty day when loading %s', (_name, state) => {
+    mockSleepState = state;
+    show({
+      bodyQuery: { ...loaded, ...state },
+      moodQuery: { ...loaded, ...state },
+    });
+    for (const message of [
+      'Could not load your sleep.',
+      'Could not load your body values.',
+      'Could not load your moods.',
+    ]) {
+      expect(screen.getByText(message)).toBeInTheDocument();
+    }
+    expect(screen.queryByText(/^Add( sleep)?$/)).toBeNull();
+    // Adding a mood stays possible, and so do the original sections.
+    expect(screen.getByText('Mood buttons')).toBeInTheDocument();
+    expect(screen.getByText('All measurements')).toBeInTheDocument();
+    screen
+      .getAllByRole('button', { name: 'Try again' })
+      .forEach((retry) => fireEvent.click(retry));
+    expect(mockRefetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not claim body values are missing while they are loading', () => {
+    show({ bodyQuery: { ...loaded, data: undefined } });
+    expect(screen.queryByText('Weight')).toBeNull();
+    expect(screen.queryByText(/Could not load/)).toBeNull();
+  });
+
+  it('keeps values from before when only the refresh failed', () => {
+    mockSleep = [night];
+    mockSleepState = { isError: true };
+    show({
+      weight: '80',
+      bodyQuery: { ...loaded, data: { weight: 80 }, isError: true },
+    });
+    expect(screen.getByText('7 h 32 min')).toBeInTheDocument();
+    expect(screen.getByText('80 kg')).toBeInTheDocument();
+    expect(screen.queryByText(/Could not load/)).toBeNull();
   });
 
   it('shows a night without stages by duration and times only', () => {

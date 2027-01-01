@@ -3,7 +3,14 @@ import { info } from '@/utils/logging';
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-export type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system' | 'apple';
+export type ThemeSetting =
+  | 'light'
+  | 'dark'
+  | 'whoop'
+  | 'system'
+  | 'apple'
+  | 'apple-light'
+  | 'apple-dark';
 type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
@@ -23,9 +30,12 @@ export const useTheme = () => {
   return context;
 };
 
+const isAppleTheme = (theme?: ThemeSetting): boolean =>
+  theme?.startsWith('apple') ?? false;
+
 /** False without a provider, so a page rendered on its own keeps its layout. */
 export const useIsAppleTheme = (): boolean =>
-  useContext(ThemeContext)?.theme === 'apple';
+  isAppleTheme(useContext(ThemeContext)?.theme);
 
 import { usePreferences } from './PreferencesContext';
 
@@ -74,8 +84,9 @@ const resolveTheme = (themeValue: ThemeSetting): ResolvedTheme => {
   if (themeValue === 'system' || themeValue === 'apple') {
     return getSystemTheme();
   }
-  if (themeValue === 'whoop') return 'dark';
-  return themeValue as ResolvedTheme;
+  return themeValue === 'light' || themeValue === 'apple-light'
+    ? 'light'
+    : 'dark';
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -134,7 +145,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       document.documentElement.classList.remove('dark');
     }
 
-    document.documentElement.classList.toggle('apple', theme === 'apple');
+    document.documentElement.classList.toggle('apple', isAppleTheme(theme));
 
     // WHOOP theme: inject/remove CSS variables
     if (theme === 'whoop') {

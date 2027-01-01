@@ -80,6 +80,22 @@ describe('ThemeProvider', () => {
     expect(root).not.toHaveClass('dark');
   });
 
+  it.each([
+    ['apple-light', true],
+    ['apple-dark', false],
+  ])('keeps %s whatever the device does', (saved, device) => {
+    localStorage.setItem('theme', saved);
+    renderTheme();
+    const expectFixed = () => {
+      expect(root).toHaveClass('apple');
+      expect(root.classList.contains('dark')).toBe(saved === 'apple-dark');
+    };
+    expectFixed();
+    setDeviceDark(device);
+    expectFixed();
+    expect(localStorage.getItem('theme')).toBe(saved);
+  });
+
   it('reaches every theme with the button, which always names the current one', () => {
     renderTheme();
     const seen = [1, 2, 3, 4, 5].map(() => {
@@ -90,6 +106,25 @@ describe('ThemeProvider', () => {
     });
     expect(seen).toEqual(['light', 'dark', 'whoop', 'system', 'apple']);
   });
+
+  it.each(['apple', 'apple-light', 'apple-dark'])(
+    'shows the apple screens with %s, and the button leaves it',
+    (saved) => {
+      localStorage.setItem('theme', saved);
+      const Probe = () => <p>{String(useIsAppleTheme())}</p>;
+      render(
+        <ThemeProvider>
+          <Probe />
+          <ThemeToggle />
+        </ThemeProvider>
+      );
+      expect(screen.getByText('true')).toBeInTheDocument();
+      expect(screen.getByRole('button')).toHaveAccessibleName(/Apple/);
+      expect(screen.getByRole('button').querySelector('svg')).not.toBeNull();
+      fireEvent.click(screen.getByRole('button'));
+      expect(localStorage.getItem('theme')).toBe('light');
+    }
+  );
 
   it('is not apple outside a provider', () => {
     const Probe = () => <p>{String(useIsAppleTheme())}</p>;

@@ -5,6 +5,8 @@ import { usePreferences } from '@/contexts/PreferencesContext';
 import { useSleepEntriesQuery } from '@/hooks/CheckIn/useSleep';
 import { formatTimeInZone, sleepEntryZone } from '@/utils/timeFormatters';
 import { ListRow } from '../ListRow';
+import { LoadFailed } from '../LoadFailed';
+import { isUnknown } from '../loading';
 import { mainSleep } from './mainSleep';
 
 interface SleepCardProps {
@@ -15,13 +17,22 @@ interface SleepCardProps {
 export const SleepCard = ({ selectedDate, onAdd }: SleepCardProps) => {
   const { t } = useTranslation();
   const { timezone, timeFormat } = usePreferences();
-  const { data: entries = [], isLoading } = useSleepEntriesQuery(
-    selectedDate,
-    selectedDate
-  );
+  const sleepQuery = useSleepEntriesQuery(selectedDate, selectedDate);
+  const { data: entries = [], isLoading } = sleepQuery;
   const sleep = mainSleep(entries);
 
   if (isLoading) return <Skeleton className="m-4 h-16" />;
+  if (isUnknown(sleepQuery)) {
+    return (
+      <LoadFailed
+        message={t(
+          'appleLook.checkin.sleepLoadFailed',
+          'Could not load your sleep.'
+        )}
+        queries={[sleepQuery]}
+      />
+    );
+  }
   if (!sleep) {
     return (
       <ListRow

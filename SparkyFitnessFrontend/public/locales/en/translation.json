@@ -8695,6 +8695,7 @@
     "signIn": "Sign in"
   },
   "appleLook": {
+    "tryAgain": "Try again",
     "medication": {
       "cabinet": "Medicine cabinet",
       "history": "History",
@@ -8705,7 +8706,6 @@
       "progress": "{{completed}} of {{total}} done",
       "skipped": "Skipped",
       "timesTaken": "Taken {{times}}×",
-      "tryAgain": "Try again",
       "undoInjection": "The injection is removed, with its site and any note.",
       "undoNote": "Its note is deleted too.",
       "undoTitle": "Undo this dose?"
@@ -8719,6 +8719,7 @@
       "awake": "Awake",
       "awful": "Awful",
       "body": "Body",
+      "bodyLoadFailed": "Could not load your body values.",
       "bodyFat": "Body fat",
       "deep": "Deep",
       "duration": "{{hours}} h {{minutes}} min",
@@ -8730,8 +8731,10 @@
       "howAreYou": "How do you feel?",
       "light": "Light",
       "low": "Low",
+      "moodLoadFailed": "Could not load your moods.",
       "okay": "Okay",
-      "rem": "REM"
+      "rem": "REM",
+      "sleepLoadFailed": "Could not load your sleep."
     },
     "food": {
       "addFood": "Add food",
@@ -8741,6 +8744,7 @@
       "details": "Details",
       "eaten": "Eaten",
       "goal": "Goal",
+      "loadFailed": "Could not load your food.",
       "moreFor": "More for {{meal}}",
       "nothingYet": "Nothing yet. Add food",
       "water": "Water"
@@ -8759,7 +8763,9 @@
       "reports": "Reports"
     },
     "theme": {
-      "apple": "Apple look",
+      "apple": "Apple (automatic)",
+      "appleDark": "Apple dark",
+      "appleLight": "Apple light",
       "dark": "Dark mode",
       "light": "Light mode",
       "system": "System theme",

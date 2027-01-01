@@ -23,7 +23,15 @@ import { ListGroup, ListRow } from './ListRow';
 import type { NavTab } from './navigation';
 import { themeLabel } from './themeLabel';
 
-const THEMES: ThemeSetting[] = ['apple', 'light', 'dark', 'whoop', 'system'];
+const THEMES: ThemeSetting[] = [
+  'apple',
+  'apple-light',
+  'apple-dark',
+  'light',
+  'dark',
+  'whoop',
+  'system',
+];
 
 interface MorePageProps {
   tabs: NavTab[];

@@ -2,10 +2,13 @@ import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CheckinDraft } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import type { MoodEntry } from '@/types/mood';
 import { formatWeight } from '@/utils/numberFormatting';
 import { ListGroup, ListRow } from '../ListRow';
+import { LoadFailed } from '../LoadFailed';
+import { isUnknown, type LoadableQuery } from '../loading';
 import { MoodButtons } from './MoodButtons';
 import { SleepCard } from './SleepCard';
 
@@ -21,6 +24,8 @@ interface AppleCheckInProps {
   weight: string;
   bodyFat: string;
   steps: string;
+  bodyQuery: LoadableQuery;
+  moodQuery: LoadableQuery;
   moodCheckins: MoodEntry[];
   onCreateCheckin: (draft: CheckinDraft) => Promise<MoodEntry | null>;
   onUpdateCheckin: (entry: MoodEntry, draft: CheckinDraft) => Promise<boolean>;
@@ -36,6 +41,8 @@ export const AppleCheckIn = ({
   weight,
   bodyFat,
   steps,
+  bodyQuery,
+  moodQuery,
   moodCheckins,
   onCreateCheckin,
   onUpdateCheckin,
@@ -61,6 +68,15 @@ export const AppleCheckIn = ({
   return (
     <div className="space-y-5">
       <ListGroup title={t('appleLook.checkin.howAreYou', 'How do you feel?')}>
+        {isUnknown(moodQuery) && (
+          <LoadFailed
+            message={t(
+              'appleLook.checkin.moodLoadFailed',
+              'Could not load your moods.'
+            )}
+            queries={[moodQuery]}
+          />
+        )}
         <div className="p-3">
           <MoodButtons
             key={selectedDate}
@@ -93,14 +109,26 @@ export const AppleCheckIn = ({
       </ListGroup>
 
       <ListGroup title={t('appleLook.checkin.body', 'Body')}>
-        {body.map(({ label, value }) => (
-          <ListRow
-            key={label}
-            label={label}
-            value={value || add}
-            onClick={() => onOpen('measurements')}
+        {isUnknown(bodyQuery) ? (
+          <LoadFailed
+            message={t(
+              'appleLook.checkin.bodyLoadFailed',
+              'Could not load your body values.'
+            )}
+            queries={[bodyQuery]}
           />
-        ))}
+        ) : bodyQuery.data === undefined ? (
+          <Skeleton className="m-4 h-28" />
+        ) : (
+          body.map(({ label, value }) => (
+            <ListRow
+              key={label}
+              label={label}
+              value={value || add}
+              onClick={() => onOpen('measurements')}
+            />
+          ))
+        )}
         <ListRow
           label={t('appleLook.checkin.allMeasurements', 'All measurements')}
           chevron

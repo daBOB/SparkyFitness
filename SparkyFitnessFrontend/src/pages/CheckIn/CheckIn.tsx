@@ -95,7 +95,8 @@ const CheckIn = () => {
     weight,
     moodCheckins,
     isLoadingMoodCheckins,
-    existingCheckIn,
+    checkInQuery,
+    moodQuery,
     isSavingMoodCheckin,
     handleCreateMoodCheckin,
     handleUpdateMoodCheckin,
@@ -268,9 +269,11 @@ const CheckIn = () => {
               key={currentUserId}
               selectedDate={selectedDate}
               tabs={shownTabs}
-              weight={existingCheckIn?.weight?.toString() ?? ''}
-              bodyFat={existingCheckIn?.body_fat_percentage?.toString() ?? ''}
-              steps={existingCheckIn?.steps?.toString() ?? ''}
+              weight={checkInQuery.data?.weight?.toString() ?? ''}
+              bodyFat={checkInQuery.data?.body_fat_percentage?.toString() ?? ''}
+              steps={checkInQuery.data?.steps?.toString() ?? ''}
+              bodyQuery={checkInQuery}
+              moodQuery={moodQuery}
               moodCheckins={moodCheckins}
               onCreateCheckin={handleCreateMoodCheckin}
               onUpdateCheckin={handleUpdateMoodCheckin}

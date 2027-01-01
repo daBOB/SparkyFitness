@@ -78,6 +78,7 @@ import type {
   MedicationEntry,
   MedicationSchedule,
 } from '@/types/medications';
+import { DoseList } from '@/apple/medication/DoseList';
 import { MedTypeIcon } from './AddMedicationDialog';
 import GlpDailyCheckIn from './GlpDailyCheckIn';
 import Glp1QuickLogDialog from './Glp1QuickLogDialog';
@@ -103,6 +104,8 @@ export interface TodayMedicationsProps {
   loadingEntries: boolean;
   onSelectDate: (date: string) => void;
   subtype?: MedSubtype;
+  /** Only the day's doses as a plain list, for the apple look. */
+  compact?: boolean;
 }
 
 export default function TodayMedications({
@@ -115,6 +118,7 @@ export default function TodayMedications({
   loadingEntries,
   onSelectDate,
   subtype = 'all',
+  compact = false,
 }: TodayMedicationsProps) {
   const { t } = useTranslation();
   const { timezone, formatTime, timeFormat } = usePreferences();
@@ -777,6 +781,46 @@ export default function TodayMedications({
     adherence14.perfectDays,
     t,
   ]);
+
+  if (compact) {
+    // Until the day's entries are here a taken dose would look open.
+    if (loadingMeds || loadingEntries) {
+      return (
+        <p className="text-muted-foreground">
+          {t('medications.today.loadingChecklist', 'Loading checklist…')}
+        </p>
+      );
+    }
+    return (
+      <>
+        <DoseList
+          dues={dueDoses}
+          entryFor={entryForDue}
+          asNeeded={prnMeds}
+          timesLogged={(med) =>
+            entries.filter(
+              (e) =>
+                e.medication_id === med.id &&
+                (e.status === 'taken' || e.status === 'prn_taken')
+            ).length
+          }
+          completed={completedDosesCount}
+          busy={isPending}
+          onTake={(due) => handleLogScheduled(due, 'taken')}
+          onUndo={handleUndoEntry}
+          onLogAsNeeded={handleLogPrn}
+        />
+        {pendingInjection && (
+          <Glp1QuickLogDialog
+            med={pendingInjection.medication}
+            onConfirm={handleConfirmQuickLog}
+            onClose={() => setPendingInjection(null)}
+            isPending={logInjectionMutation.isPending}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-6">

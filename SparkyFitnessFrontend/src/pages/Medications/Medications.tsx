@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import DayNavigator from '@/components/DayNavigator';
 import {
+  ChevronLeft,
   Package,
   Trash2,
   Activity,
@@ -46,6 +47,8 @@ import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import type { MedicationDetail } from '@/types/medications';
+import { AppleMedications } from '@/apple/medication/AppleMedications';
+import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import Glp1Coach from './Glp1Coach';
 import AddMedicationDialog, { MedTypeIcon } from './AddMedicationDialog';
 import {
@@ -61,15 +64,17 @@ import StockCard from './StockCard';
 
 export default function Medications() {
   const { t } = useTranslation();
+  const isApple = useIsAppleTheme();
   // The Symptoms tab is an entry point to Symptoms (Settings > Features): it
   // leaves while that is off for the owner, and stays while the choices load
   // and for someone acting on the owner's behalf.
   const { isShown } = useWebFeatures();
   const showSymptomsTab = isShown('symptoms');
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
-  const [activeTab, setActiveTab] = useState<'today' | 'cabinet' | 'symptoms'>(
-    'today'
-  );
+  // `history` is the full log while the apple look has a plain list on `today`.
+  const [activeTab, setActiveTab] = useState<
+    'today' | 'history' | 'cabinet' | 'symptoms'
+  >('today');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // `All | Meds | Supplements` view filter. Persisted so it survives navigation, and it
@@ -208,8 +213,43 @@ export default function Medications() {
     );
   }
 
+  if (isApple && activeTab === 'today') {
+    return (
+      <AppleMedications
+        selectedDate={selectedDate}
+        onDateChange={(d) => setSearchParams({ date: d })}
+        showSymptoms={showSymptomsTab}
+        onOpen={setActiveTab}
+      >
+        {/* Unfiltered: a filter saved in another theme must not hide a dose. */}
+        <TodayMedications
+          compact
+          selectedDate={selectedDate}
+          today={today}
+          meds={meds as MedicationDetail[]}
+          entries={entries}
+          recentEntries={recentEntries}
+          loadingMeds={loadingMeds}
+          loadingEntries={loadingEntries}
+          onSelectDate={(d) => setSearchParams({ date: d })}
+        />
+      </AppleMedications>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {isApple && (
+        <Button
+          variant="ghost"
+          className="h-11 px-2 text-primary"
+          onClick={() => setActiveTab('today')}
+        >
+          <ChevronLeft aria-hidden="true" />
+          {t('appleLook.nav.medication', 'Medication')}
+        </Button>
+      )}
+
       {/* Beta Notice */}
       <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl p-3 sm:p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -230,56 +270,60 @@ export default function Medications() {
       <div className="w-full flex flex-col lg:flex-row items-center gap-4 lg:gap-6 border-b pb-3 mb-6">
         {/* Navigation Pills */}
         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1 flex-1">
-          <Button
-            variant={activeTab === 'today' ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => setActiveTab('today')}
-            className={`rounded-full px-4 h-9 gap-2 transition-all ${
-              activeTab === 'today'
-                ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span className="text-xs font-semibold">
-              {t('medications.tabs.log', 'Log')}
-            </span>
-          </Button>
-          <Button
-            variant={activeTab === 'cabinet' ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => setActiveTab('cabinet')}
-            className={`rounded-full px-4 h-9 gap-2 transition-all ${
-              activeTab === 'cabinet'
-                ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span className="text-xs font-semibold">
-              {t('medications.tabs.cabinet', 'Cabinet')}
-            </span>
-          </Button>
-          {showSymptomsTab && (
-            <Button
-              variant={activeTab === 'symptoms' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setActiveTab('symptoms')}
-              className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                activeTab === 'symptoms'
-                  ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-              }`}
-            >
-              <Activity className="w-4 h-4" />
-              <span className="text-xs font-semibold">
-                {t('medications.tabs.symptoms', 'Symptoms')}
+          {!isApple && (
+            <>
+              <Button
+                variant={activeTab === 'today' ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setActiveTab('today')}
+                className={`rounded-full px-4 h-9 gap-2 transition-all ${
+                  activeTab === 'today'
+                    ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+                <span className="text-xs font-semibold">
+                  {t('medications.tabs.log', 'Log')}
+                </span>
+              </Button>
+              <Button
+                variant={activeTab === 'cabinet' ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setActiveTab('cabinet')}
+                className={`rounded-full px-4 h-9 gap-2 transition-all ${
+                  activeTab === 'cabinet'
+                    ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                }`}
+              >
+                <Package className="w-4 h-4" />
+                <span className="text-xs font-semibold">
+                  {t('medications.tabs.cabinet', 'Cabinet')}
+                </span>
+              </Button>
+              {showSymptomsTab && (
+                <Button
+                  variant={activeTab === 'symptoms' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setActiveTab('symptoms')}
+                  className={`rounded-full px-4 h-9 gap-2 transition-all ${
+                    activeTab === 'symptoms'
+                      ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                >
+                  <Activity className="w-4 h-4" />
+                  <span className="text-xs font-semibold">
+                    {t('medications.tabs.symptoms', 'Symptoms')}
+                  </span>
+                </Button>
+              )}
+              <span className="mx-2 text-muted-foreground/30 hidden sm:inline">
+                |
               </span>
-            </Button>
+            </>
           )}
-          <span className="mx-2 text-muted-foreground/30 hidden sm:inline">
-            |
-          </span>
           <AddMedicationDialog
             trigger={
               <Button size="sm" className="rounded-full h-9 gap-2">
@@ -347,7 +391,7 @@ export default function Medications() {
         </div>
       )}
 
-      {activeTab === 'today' && (
+      {(activeTab === 'today' || activeTab === 'history') && (
         <TodayMedications
           selectedDate={selectedDate}
           today={today}

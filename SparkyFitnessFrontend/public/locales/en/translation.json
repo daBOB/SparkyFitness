@@ -8695,6 +8695,19 @@
     "signIn": "Sign in"
   },
   "appleLook": {
+    "medication": {
+      "cabinet": "Medicine cabinet",
+      "history": "History",
+      "historyDetail": "Skip, snooze, notes and times",
+      "log": "Log",
+      "nothingDue": "Nothing due",
+      "progress": "{{completed}} of {{total}} done",
+      "skipped": "Skipped",
+      "timesTaken": "Taken {{times}}×",
+      "undoInjection": "The injection is removed, with its site and any note.",
+      "undoNote": "Its note is deleted too.",
+      "undoTitle": "Undo this dose?"
+    },
     "checkin": {
       "add": "Add",
       "addNote": "Add a note or tags",

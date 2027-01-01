@@ -11,6 +11,7 @@ interface ListRowProps {
   /** Set on a row that shows or hides something below it. */
   expanded?: boolean;
   className?: string;
+  disabled?: boolean;
   onClick?: () => void;
   href?: string;
 }
@@ -24,6 +25,7 @@ export const ListRow = ({
   chevron,
   expanded,
   className,
+  disabled,
   onClick,
   href,
 }: ListRowProps) => {
@@ -73,6 +75,7 @@ export const ListRow = ({
     return (
       <button
         type="button"
+        disabled={disabled}
         onClick={onClick}
         aria-expanded={expanded}
         className={classes}

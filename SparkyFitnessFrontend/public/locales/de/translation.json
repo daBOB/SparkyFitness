@@ -8154,6 +8154,19 @@
     "signIn": "Anmelden"
   },
   "appleLook": {
+    "medication": {
+      "cabinet": "Medizinschrank",
+      "history": "Verlauf",
+      "historyDetail": "Auslassen, später erinnern, Notizen und Zeiten",
+      "log": "Eintragen",
+      "nothingDue": "Nichts fällig",
+      "progress": "{{completed}} von {{total}} erledigt",
+      "skipped": "Ausgelassen",
+      "timesTaken": "{{times}}× genommen",
+      "undoInjection": "Die Injektion wird mit Stelle und Notiz entfernt.",
+      "undoNote": "Die Notiz dazu wird auch gelöscht.",
+      "undoTitle": "Diese Dosis rückgängig machen?"
+    },
     "checkin": {
       "add": "Eintragen",
       "addNote": "Notiz oder Tags hinzufügen",

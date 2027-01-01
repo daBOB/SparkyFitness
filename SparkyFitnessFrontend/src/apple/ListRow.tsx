@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import type { ComponentType, ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ListRowProps {
   label: ReactNode;
   detail?: ReactNode;
   value?: ReactNode;
-  icon?: LucideIcon;
+  icon?: ComponentType<{ className?: string }>;
   chevron?: boolean;
+  /** Set on a row that shows or hides something below it. */
+  expanded?: boolean;
   className?: string;
   onClick?: () => void;
   href?: string;
@@ -20,6 +22,7 @@ export const ListRow = ({
   value,
   icon: Icon,
   chevron,
+  expanded,
   className,
   onClick,
   href,
@@ -32,7 +35,9 @@ export const ListRow = ({
   const content = (
     <>
       {Icon && (
-        <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
+        <span aria-hidden="true" className="shrink-0 text-primary">
+          <Icon className="h-5 w-5" />
+        </span>
       )}
       <span className="min-w-0 flex-1 break-words">
         {label}
@@ -41,10 +46,13 @@ export const ListRow = ({
         )}
       </span>
       {value && <span className="shrink-0 text-muted-foreground">{value}</span>}
-      {chevron && (
+      {(chevron || expanded !== undefined) && (
         <ChevronRight
           aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-muted-foreground"
+          className={cn(
+            'h-4 w-4 shrink-0 text-muted-foreground transition-transform',
+            expanded && 'rotate-90'
+          )}
         />
       )}
     </>
@@ -63,7 +71,12 @@ export const ListRow = ({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={classes}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-expanded={expanded}
+        className={classes}
+      >
         {content}
       </button>
     );
@@ -73,15 +86,27 @@ export const ListRow = ({
 
 interface ListGroupProps {
   title?: ReactNode;
+  /** Names the group for screen readers as a region of its own. */
+  titleId?: string;
   action?: ReactNode;
   children: ReactNode;
 }
 
-export const ListGroup = ({ title, action, children }: ListGroupProps) => (
-  <section>
+export const ListGroup = ({
+  title,
+  titleId,
+  action,
+  children,
+}: ListGroupProps) => (
+  <section aria-labelledby={titleId}>
     {(title || action) && (
       <div className="mb-2 flex min-h-11 items-end justify-between gap-2 px-1">
-        <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+        <h2
+          id={titleId}
+          className="self-center text-xl font-bold tracking-tight"
+        >
+          {title}
+        </h2>
         {action}
       </div>
     )}

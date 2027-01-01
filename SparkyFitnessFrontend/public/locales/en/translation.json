@@ -8695,6 +8695,18 @@
     "signIn": "Sign in"
   },
   "appleLook": {
+    "food": {
+      "addFood": "Add food",
+      "addWater": "Add {{amount}} of water",
+      "amountOfGoal": "{{amount}} of {{goal}} {{unit}}",
+      "burned": "Burned",
+      "details": "Details",
+      "eaten": "Eaten",
+      "goal": "Goal",
+      "moreFor": "More for {{meal}}",
+      "nothingYet": "Nothing yet. Add food",
+      "water": "Water"
+    },
     "more": {
       "about": "About",
       "appearance": "Appearance"

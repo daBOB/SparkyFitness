@@ -8154,6 +8154,18 @@
     "signIn": "Anmelden"
   },
   "appleLook": {
+    "food": {
+      "addFood": "Hinzufügen",
+      "addWater": "{{amount}} Wasser hinzufügen",
+      "amountOfGoal": "{{amount}} von {{goal}} {{unit}}",
+      "burned": "Verbrannt",
+      "details": "Details",
+      "eaten": "Gegessen",
+      "goal": "Ziel",
+      "moreFor": "Mehr für {{meal}}",
+      "nothingYet": "Noch nichts. Essen hinzufügen",
+      "water": "Wasser"
+    },
     "more": {
       "about": "Über",
       "appearance": "Aussehen"

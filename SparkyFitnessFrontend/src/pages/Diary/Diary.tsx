@@ -23,6 +23,8 @@ import { useDailyScores } from '@/hooks/Reports/useReports';
 import ChallengeStandingsCard from './ChallengeStandingsCard';
 import MealCard from './MealCard';
 import ExerciseCard from './ExerciseCard';
+import { AppleFood } from '@/apple/food/AppleFood';
+import { useIsAppleTheme } from '@/contexts/ThemeContext';
 import DailyCompletenessBar from './DailyCompletenessBar';
 import DiaryWidgetGrid, { type DiaryWidget } from './DiaryWidgetGrid';
 import { YearInReviewCard } from '@/pages/Reports/YearInReview/YearInReviewCard';
@@ -96,6 +98,7 @@ import { getCalorieBudget } from '@/utils/calorieBudget';
 
 const Diary = () => {
   const { t } = useTranslation();
+  const isApple = useIsAppleTheme();
   const { activeUserId, isActingOnBehalf } = useActiveUser();
   const location = useLocation();
   const navigate = useNavigate();
@@ -705,9 +708,36 @@ const Diary = () => {
 
       <YearInReviewCard />
 
-      <DailyCompletenessBar date={selectedDate} />
+      {isApple && effectiveGoals && (
+        <AppleFood
+          key={selectedDate}
+          widgets={widgets}
+          selectedDate={selectedDate}
+          calorieBalance={summaryData?.calorieBalance}
+          dayTotals={dayTotals}
+          goals={effectiveGoals}
+          meals={visibleMealTypes.map((mealType) => ({
+            ...getMealData(
+              mealType,
+              availableMealTypes ?? [],
+              foodEntries,
+              foodEntryMeals ?? [],
+              effectiveGoals
+            ),
+            name:
+              getMealTypeLabels(visibleMealTypes, t).get(mealType.id) ??
+              mealType.name,
+          }))}
+          onFoodSelect={handleFoodSelect}
+          onEditEntry={handleEditEntry}
+          openSearchFor={openFoodSearchForMealType}
+          onSearchClose={() => setOpenFoodSearchForMealType(null)}
+        />
+      )}
 
-      {effectiveGoals && (
+      {!isApple && <DailyCompletenessBar date={selectedDate} />}
+
+      {!isApple && effectiveGoals && (
         <DiaryWidgetGrid
           widgets={widgets}
           toolbarContainer={toolbarContainer}

@@ -24,6 +24,15 @@ export const userManagementService = {
     return response as User[];
   },
 
+  createInvite: async (
+    email: string
+  ): Promise<{ link: string; expiresAt: string }> => {
+    return await api.post('/admin/invites', {
+      body: { email },
+      suppressErrorToast: true,
+    });
+  },
+
   updateUserFullName: async (
     userId: string,
     newFullName: string

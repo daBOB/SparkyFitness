@@ -8,6 +8,10 @@ jest.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'admin-1' } }),
 }));
 
+jest.mock('@/contexts/PreferencesContext', () => ({
+  usePreferences: () => ({ formatDate: String }),
+}));
+
 const mutate = jest.fn();
 const mutateAsync = jest.fn();
 const mutation = { mutate, mutateAsync, isPending: false };
@@ -30,6 +34,7 @@ jest.mock('@/hooks/Admin/useUsers', () => ({
     isLoading: false,
     isError: false,
   }),
+  useCreateInvite: () => mutation,
   useUpdateUserFullName: () => mutation,
   useDeleteUser: () => mutation,
   useResetUserPassword: () => mutation,

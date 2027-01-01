@@ -1,3 +1,4 @@
+import { InviteByEmail } from '@/pages/Admin/InviteByEmail';
 import type React from 'react';
 import { useState, useMemo, ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -437,6 +438,7 @@ const UserManagement: React.FC = () => {
         <AccordionContent className="p-4 pt-0 space-y-6">
           <Card className="w-full mx-auto">
             <CardContent>
+              <InviteByEmail />
               <div className="mt-3 relative mb-4">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input

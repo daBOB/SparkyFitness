@@ -54,13 +54,13 @@ export const requestMagicLink = async (email: string): Promise<void> => {
 export const registerUser = async (
   email: string,
   password: string,
-  fullName: string
+  fullName: string,
+  inviteToken?: string
 ): Promise<AuthResponse> => {
-  const { data, error } = await authClient.signUp.email({
-    email,
-    password,
-    name: fullName,
-  });
+  const { data, error } = await authClient.signUp.email(
+    { email, password, name: fullName },
+    ...(inviteToken ? [{ headers: { 'x-account-invite': inviteToken } }] : [])
+  );
 
   if (error) {
     if (error.status === 409) {

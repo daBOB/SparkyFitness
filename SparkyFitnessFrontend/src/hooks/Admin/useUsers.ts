@@ -23,6 +23,13 @@ export const useUsers = (
   });
 };
 
+export const useCreateInvite = () =>
+  useMutation({
+    mutationFn: userManagementService.createInvite,
+    // The form explains a refusal itself.
+    meta: { silentError: true },
+  });
+
 export const useUpdateUserFullName = () => {
   const queryClient = useQueryClient();
   const { t } = useTranslation();

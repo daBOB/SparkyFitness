@@ -87,6 +87,24 @@ export const useRegisterUserMutation = () => {
   });
 };
 
+export const useAcceptInviteMutation = () =>
+  useMutation({
+    mutationFn: (invite: {
+      email: string;
+      password: string;
+      fullName: string;
+      token: string;
+    }) =>
+      registerUser(
+        invite.email,
+        invite.password,
+        invite.fullName,
+        invite.token
+      ),
+    // The page explains a refusal itself.
+    meta: { silentError: true },
+  });
+
 export const useRequestMagicLinkMutation = () => {
   const { t } = useTranslation();
   return useMutation({

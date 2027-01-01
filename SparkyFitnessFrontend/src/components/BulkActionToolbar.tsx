@@ -31,7 +31,7 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 animate-in fade-in slide-in-from-bottom-8 duration-300">
       <div className="flex items-center gap-3">
         <Checkbox
           id="select-all-toolbar"
@@ -58,7 +58,7 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
         <Button
           variant="ghost"
           size="sm"

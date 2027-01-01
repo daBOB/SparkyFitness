@@ -90,3 +90,14 @@ html.apple .bg-primary.text-primary-foreground:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Fixed greys and blues from light mode are too dark to read on black. */
+html.apple.dark
+  :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-slate-600):not(
+    [class*='dark:text-']
+  ) {
+  color: hsl(var(--muted-foreground));
+}
+html.apple.dark .text-blue-600:not([class*='dark:text-']) {
+  color: hsl(var(--primary));
+}

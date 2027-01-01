@@ -32,11 +32,13 @@ export const AppleMedications = ({
 
   return (
     <div className="space-y-5">
-      <DayNavigator
-        selectedDate={selectedDate}
-        onDateChange={onDateChange}
-        className="mb-0 flex items-center gap-2"
-      />
+      <div className="flex border-b pb-2 sm:justify-end">
+        <DayNavigator
+          selectedDate={selectedDate}
+          onDateChange={onDateChange}
+          className="mb-0 flex items-center gap-2"
+        />
+      </div>
       {children}
       <div className="flex flex-wrap gap-2">
         <AddMedicationDialog

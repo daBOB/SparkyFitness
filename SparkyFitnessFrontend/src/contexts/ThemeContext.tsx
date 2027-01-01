@@ -3,7 +3,7 @@ import { info } from '@/utils/logging';
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system';
+type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system' | 'apple';
 type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
@@ -23,6 +23,10 @@ export const useTheme = () => {
   return context;
 };
 
+/** False without a provider, so a page rendered on its own keeps its layout. */
+export const useIsAppleTheme = (): boolean =>
+  useContext(ThemeContext)?.theme === 'apple';
+
 import { usePreferences } from './PreferencesContext';
 
 const getSystemTheme = (): ResolvedTheme => {
@@ -32,6 +36,22 @@ const getSystemTheme = (): ResolvedTheme => {
       : 'light';
   }
   return 'light';
+};
+
+const APPLE_DEFAULT_KEY = 'theme.appleDefault';
+
+/**
+ * The saved theme, or apple for a browser without a choice. Earlier versions
+ * saved 'system' on the first visit without asking, so that value counts as no
+ * choice once; picked again later, it stays.
+ */
+const readSavedTheme = (): ThemeSetting => {
+  const saved = localStorage.getItem('theme') as ThemeSetting | null;
+  const defaulted = localStorage.getItem(APPLE_DEFAULT_KEY) !== null;
+  localStorage.setItem(APPLE_DEFAULT_KEY, '1');
+  if (saved && (defaulted || saved !== 'system')) return saved;
+  localStorage.setItem('theme', 'apple');
+  return 'apple';
 };
 
 /** Apply WHOOP CSS custom properties to the root element */
@@ -51,7 +71,9 @@ const removeWhoopCSS = () => {
 };
 
 const resolveTheme = (themeValue: ThemeSetting): ResolvedTheme => {
-  if (themeValue === 'system') return getSystemTheme();
+  if (themeValue === 'system' || themeValue === 'apple') {
+    return getSystemTheme();
+  }
   if (themeValue === 'whoop') return 'dark';
   return themeValue as ResolvedTheme;
 };
@@ -62,8 +84,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   const { loggingLevel } = usePreferences();
   const previousTheme = useRef<ThemeSetting | null>(null);
   const [theme, setThemeState] = useState<ThemeSetting>(() => {
-    const saved = localStorage.getItem('theme');
-    const initialTheme = (saved as ThemeSetting) || 'system';
+    const initialTheme = readSavedTheme();
     info(
       loggingLevel,
       'ThemeProvider: Initial theme loaded from localStorage:',
@@ -73,12 +94,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme((localStorage.getItem('theme') as ThemeSetting) || 'system')
+    resolveTheme(theme)
   );
 
-  // Listen for system theme changes when in 'system' mode
+  // Listen for system theme changes while the theme follows the device
   useEffect(() => {
-    if (theme !== 'system') return;
+    if (theme !== 'system' && theme !== 'apple') return;
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
@@ -113,6 +134,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       document.documentElement.classList.remove('dark');
     }
 
+    document.documentElement.classList.toggle('apple', theme === 'apple');
+
     // WHOOP theme: inject/remove CSS variables
     if (theme === 'whoop') {
       applyWhoopCSS();
@@ -138,7 +161,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
             ? 'whoop'
             : prev === 'whoop'
               ? 'system'
-              : 'light';
+              : prev === 'system'
+                ? 'apple'
+                : 'light';
       info(loggingLevel, 'ThemeProvider: Toggling theme to:', newTheme);
       setResolvedTheme(resolveTheme(newTheme));
       return newTheme;

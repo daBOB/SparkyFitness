@@ -1,0 +1,92 @@
+/* The apple theme: everything is scoped to html.apple, so other themes never
+   see it. Unlayered on purpose: it has to win over the variables in
+   index.css's base layer and over fixed colors in utility classes. */
+html.apple {
+  --background: 240 24% 96%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 0%;
+  --primary: 211 100% 43%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 13% 91%;
+  --secondary-foreground: 0 0% 0%;
+  --muted: 240 13% 91%;
+  --muted-foreground: 240 3% 40%;
+  --accent: 240 13% 91%;
+  --accent-foreground: 0 0% 0%;
+  --border: 240 6% 83%;
+  --input: 240 6% 83%;
+  --ring: 211 100% 43%;
+  --radius: 0.75rem;
+
+  --apple-green: #248a3d;
+  --apple-orange: #c04c00;
+  --apple-purple: #7d3cb5;
+  --apple-teal: #0c7f92;
+  --apple-sidebar: #e9e9ef;
+
+  /* 17 px text; spacing and controls grow with it. */
+  font-size: 106.25%;
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, 'Segoe UI', Roboto, sans-serif;
+}
+
+html.apple.dark {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 240 3% 11%;
+  --card-foreground: 0 0% 100%;
+  --popover: 240 3% 11%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 211 100% 65%;
+  --primary-foreground: 211 100% 15%;
+  --secondary: 240 2% 18%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 240 2% 18%;
+  --muted-foreground: 240 4% 65%;
+  --accent: 240 2% 18%;
+  --accent-foreground: 0 0% 100%;
+  --border: 240 2% 23%;
+  --input: 240 2% 23%;
+  --ring: 211 100% 65%;
+
+  --apple-green: #30d158;
+  --apple-orange: #ff9f0a;
+  --apple-purple: #c58af9;
+  --apple-teal: #5ac8dc;
+  --apple-sidebar: #161618;
+}
+
+/* Cards stand out by their fill on the grouped background. */
+html.apple .bg-card.shadow-sm {
+  border-color: transparent;
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+/* The default button has a fixed dark-mode color. */
+html.apple .bg-primary.text-primary-foreground {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+html.apple .bg-primary.text-primary-foreground:hover {
+  background-color: hsl(var(--primary) / 0.88);
+}
+
+@media (pointer: coarse) {
+  html.apple button.inline-flex.rounded-md {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.apple *,
+  html.apple *::before,
+  html.apple *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

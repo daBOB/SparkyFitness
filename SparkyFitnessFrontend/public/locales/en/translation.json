@@ -4058,8 +4058,8 @@
         "description": "Log blood pressure readings and follow the trend in Check-In."
       },
       "seasonal": {
-        "title": "Seasonal effects",
-        "description": "Snow around Christmas, fireworks around New Year, and your Year in Review on the Diary around them."
+        "title": "Year in Review",
+        "description": "Show your Year in Review on the Diary around New Year."
       }
     },
     "foodLogging": {
@@ -8693,6 +8693,15 @@
     "incomplete": "This invite link is incomplete. Ask for a new one.",
     "backToApp": "Back to the app",
     "signIn": "Sign in"
+  },
+  "appleLook": {
+    "theme": {
+      "apple": "Apple look",
+      "dark": "Dark mode",
+      "light": "Light mode",
+      "system": "System theme",
+      "whoop": "WHOOP theme"
+    }
   },
   "auth": {
     "oauth": {

@@ -1679,6 +1679,10 @@
       "open": "Funktionen öffnen",
       "webOnly": "Nur diese Website. Die mobile App hat einen eigenen Schalter.",
       "serverTooOld": "Aktualisiere deinen SparkyFitness-Server, um dies zu ändern.",
+      "seasonal": {
+        "title": "Jahresrückblick",
+        "description": "Zeigt rund um Neujahr deinen Jahresrückblick im Tagebuch."
+      },
       "off": {
         "title": "{{name}} ist ausgeschaltet",
         "description": "Dein Verlauf bleibt erhalten. Schalte die Funktion wieder ein, um ihn hier wieder zu sehen.",
@@ -8148,6 +8152,15 @@
     "incomplete": "Dieser Einladungslink ist unvollständig. Bitte um einen neuen.",
     "backToApp": "Zurück zur App",
     "signIn": "Anmelden"
+  },
+  "appleLook": {
+    "theme": {
+      "apple": "Apple-Look",
+      "dark": "Dunkel",
+      "light": "Hell",
+      "system": "Wie das Gerät",
+      "whoop": "WHOOP-Design"
+    }
   },
   "auth": {
     "emailExists": "Benutzer mit dieser E-Mail-Adresse existiert bereits.",

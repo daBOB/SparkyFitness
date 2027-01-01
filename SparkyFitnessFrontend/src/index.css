@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-shimmer';
+@import './apple/apple.css';
 @plugin "tailwindcss-animate";
 @custom-variant dark (&:is(.dark *));
 
